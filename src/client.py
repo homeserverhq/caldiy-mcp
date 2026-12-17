@@ -526,6 +526,17 @@ class CaldiyClient:
             data = _filter_fields(data, COMMON_FIELDS["booking"])
         return _denormalize_response(data)
 
+    async def delete_booking(
+        self,
+        bookingUid: str,
+        api_key: Optional[str] = None,
+    ) -> Any:
+        return self._unwrap(
+            await self.delete(
+                f"/api/v2/bookings/{bookingUid}", api_key, VERSION_BOOKINGS
+            )
+        )
+
     async def reschedule_booking(
         self,
         bookingUid: str,

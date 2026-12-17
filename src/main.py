@@ -1030,6 +1030,25 @@ async def cancel_booking(
 
 
 @mcp.tool(
+    tags={"primary", "caldiy"}, annotations=ToolAnnotations(title="Delete Booking", readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False)
+)
+async def delete_booking(
+    bookingUid: str,
+    ctx: Context = None,
+) -> dict[str, Any]:
+    """Permanently delete a cancelled booking by its uid.
+
+    Only cancelled bookings can be permanently deleted. Use cancel_booking first
+    if the booking is still active. This action cannot be undone.
+
+    Args:
+        bookingUid: The unique uid of the cancelled booking to permanently delete.
+    """
+    await get_client().delete_booking(bookingUid, get_user_token())
+    return {"deleted": True, "bookingUid": bookingUid}
+
+
+@mcp.tool(
     tags={"primary", "caldiy"}, annotations=ToolAnnotations(title="Reschedule Booking", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 )
 async def reschedule_booking(

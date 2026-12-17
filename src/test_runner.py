@@ -420,7 +420,7 @@ async def _run_leak_detection(session: MCPSession) -> None:
             await session.call_tool("delete_webhook", {"webhookId": wid})
             log(f"       => cleaned up webhook {wid}")
 
-    # --- Bookings (title carries the test run prefix; cancelled bookings are expected) ---
+    # --- Bookings (title carries the test run prefix; all test bookings should be deleted) ---
     result = await session.call_tool(
         "list_all_bookings",
         {"take": 250, "include_all_fields": True},
@@ -433,8 +433,6 @@ async def _run_leak_detection(session: MCPSession) -> None:
             title_val = str(item.get("title", "") or "")
             uid_val = item.get("uid")
             status_val = str(item.get("status", "") or "")
-            if status_val == "cancelled":
-                continue
             if f"t{rid}-" not in title_val:
                 continue
             if uid_val is None:
@@ -442,12 +440,15 @@ async def _run_leak_detection(session: MCPSession) -> None:
             total_leaks += 1
             label = f"LEAK booking uid={uid_val} title={title_val[:40]}"
             results.append({
-                "label": label, "tool": "cancel_booking", "status": "FAILED",
-                "reason": "Leaked active booking found after test run — cancel was not called or failed"
+                "label": label, "tool": "delete_booking", "status": "FAILED",
+                "reason": "Leaked booking found after test run — delete_booking was not called or failed"
             })
             log(f"  FAIL {label}")
-            await session.call_tool("cancel_booking", {"bookingUid": uid_val})
-            log(f"       => cleaned up booking {uid_val}")
+            if status_val != "cancelled":
+                await session.call_tool("cancel_booking", {"bookingUid": uid_val})
+                log(f"       => cancelled leaked booking {uid_val}")
+            await session.call_tool("delete_booking", {"bookingUid": uid_val})
+            log(f"       => deleted leaked booking {uid_val}")
 
     # --- Slot reservations recorded during the run ---
     res_uid = created.get("reservation_uid")
@@ -956,6 +957,23 @@ async def main():
                 "status": "FAILED", "reason": f"Expected cancelled, got {after_status}"
             })
             log(f"  FAIL H18 booking status not cancelled: {after_status}")
+        await run_test(
+            session, "H19 delete_booking", "delete_booking",
+            {"bookingUid": rescheduled_gid_uid if rescheduled_gid_uid else ""},
+        )
+        await run_verify_delete(
+            session, "H20 verify_delete_booking", "get_booking_by_uid",
+            {"bookingUid": rescheduled_gid_uid if rescheduled_gid_uid else ""},
+        )
+        # Rescheduling auto-cancels the original booking; delete it too so no cancelled test row remains.
+        await run_test(
+            session, "H21 delete_original_booking", "delete_booking",
+            {"bookingUid": booking_gid_uid if booking_gid_uid else ""},
+        )
+        await run_verify_delete(
+            session, "H22 verify_delete_original_booking", "get_booking_by_uid",
+            {"bookingUid": booking_gid_uid if booking_gid_uid else ""},
+        )
         created["booking_uid"] = None
 
         # --- Me update (mutate then restore) ---

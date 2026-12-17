@@ -2,7 +2,7 @@
 
 This repository contains a Model Context Protocol (MCP) server that acts
 as a secure, multi-tenant proxy between an AI Assistant and the
-Caldiy backend API. It exposes **52 MCP tools** covering **10 resource domains** with event type, schedule, booking, webhook, private link, slot reservation, and user profile management.
+Caldiy backend API. It exposes **53 MCP tools** covering **10 resource domains** with event type, schedule, booking, webhook, private link, slot reservation, and user profile management.
 
 ## ✨ Features
 
@@ -12,14 +12,14 @@ Caldiy backend API. It exposes **52 MCP tools** covering **10 resource domains**
 - **👥 Multi-Tenancy** — Uses Python `contextvars` to maintain thread-safe
   user identity isolation, ensuring all AI-driven actions are scoped to
   the authenticated user's permissions.
-- **📊 Full Caldiy Coverage** — 52 tools mapped to Caldiy
+- **📊 Full Caldiy Coverage** — 53 tools mapped to Caldiy
   API endpoints across 10 resource domains.
 - **⚡ TOON Optimization** — Bulk list responses are automatically compressed
   using TOON (Token-Optimized Object Notation) to reduce token consumption
   and maximize context window efficiency.
 - **🚀 Efficient Gets** — GET responses return only commonly used fields by
   default. Full objects are available via an `include_all_fields` flag.
-- **🧪 Comprehensive Testing** — 67 automated tests covering all tool domains,
+- **🧪 Comprehensive Testing** — 71 automated tests covering all tool domains,
   run via the test runner pipeline.
 - **🏷️ Tool Annotations** — All tools expose standard MCP ToolAnnotations hints
   (readOnlyHint, destructiveHint, idempotentHint, openWorldHint). The tags field carries
@@ -71,7 +71,7 @@ The MCP server serves at `http://caldiy-mcp:80/mcp` (Streamable HTTP).
 
 ## 🛠️ API Tool Mapping
 
-The server implements 52 MCP tools organized into the following categories:
+The server implements 53 MCP tools organized into the following categories:
 
 ### 📅 Event Types (5 tools)
 - `list_all_event_types` — List event types visible to the authenticated user
@@ -94,11 +94,12 @@ The server implements 52 MCP tools organized into the following categories:
 - `delete_event_type_webhook` — Delete a single event-type webhook
 - `delete_all_event_type_webhooks` — Delete all webhooks attached to an event type
 
-### 🗓️ Bookings (15 tools)
+### 🗓️ Bookings (16 tools)
 - `list_all_bookings` — List bookings with optional filters
 - `get_booking_by_uid` — Get a single booking by uid
 - `create_booking` — Create a new booking
 - `cancel_booking` — Cancel a booking by uid
+- `delete_booking` — Permanently delete a cancelled booking by uid
 - `reschedule_booking` — Reschedule a booking to a new start time
 - `get_booking_for_reschedule` — Get a booking's reschedule information
 - `mark_booking_absent` — Mark a host or attendees as absent for a booking
